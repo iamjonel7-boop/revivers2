@@ -632,9 +632,6 @@ void SceneMain::sRender()
 		m_game->window().draw(m_imperialEthnicity);
 		m_game->window().draw(m_imperialSpeakers);
 		m_game->window().draw(m_nativeSpeakers);
-		m_game->window().draw(m_progressBarBackground);
-		m_game->window().draw(m_progressBarNative);
-		m_game->window().draw(m_progressBarImperial);
 
 		m_game->window().draw(m_statusHint);
 

@@ -162,29 +162,36 @@ std::string LexiconManager::getRandomImperialWord() const
 		}
 
 		int randomIndex = rand() % allImperialWords.size();
+		std::cout << "Selected random imperial word: " << allImperialWords[randomIndex] << std::endl;
 		return allImperialWords[randomIndex];
 }
 
 std::string LexiconManager::getTranslation(const std::string& imperialWord) const
 {
+		std::cout << "Looking for translation of: '" << imperialWord << "'" << std::endl;
+
 		// Search through all word maps to find the native translation
-		auto searchMap = [&](const std::unordered_map<std::string, Word>& wordMap) -> std::string
+		auto searchMap = [&](const std::unordered_map<std::string, Word>& wordMap, const std::string& mapName) -> std::string
+		{
+				for (const auto& [key, word] : wordMap)
 				{
-						for (const auto& [key, word] : wordMap)
+						std::cout << "  Checking " << mapName << ": '" << word.m_imperialWord << "' vs '" << imperialWord << "'" << std::endl;
+						if (word.m_imperialWord == imperialWord)
 						{
-								if (word.m_imperialWord == imperialWord)
-										return word.m_nativeWord;
+								std::cout << "  Found match! Native word: " << word.m_nativeWord << std::endl;
+								return word.m_nativeWord;
 						}
-						return "";
-				};
+				}
+				return "";
+		};
 
-		std::string translation = searchMap(m_nouns);
+		std::string translation = searchMap(m_nouns, "nouns");
 		if (!translation.empty()) return translation;
 
-		translation = searchMap(m_verbs);
+		translation = searchMap(m_verbs, "verbs");
 		if (!translation.empty()) return translation;
 
-		translation = searchMap(m_adjectives);
+		translation = searchMap(m_adjectives, "adjectives");
 		if (!translation.empty()) return translation;
 
 		std::cerr << "Translation not found for: " << imperialWord << std::endl;
