@@ -76,4 +76,6 @@ public:
 		void printVoices();
 		void printCases();
 		void printNomMarkers();
+
+		std::string getLanguageName() const override { return "bicol";}
 };

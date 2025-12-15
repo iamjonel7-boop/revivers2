@@ -1,22 +1,22 @@
 #include "ManagerVerb.h"
 #include "SceneDialogue.h"
 
-VerbManager::VerbManager(GameEngine* game) :
+SentenceManager::SentenceManager(GameEngine* game) :
 		m_game(game)
 {
 		std::cout << "verb manager" << std::endl;
 		initializeVerbActions();
 }
 
-void VerbManager::initializeVerbActions()
+void SentenceManager::initializeVerbActions()
 {
-		m_verbActionMap["laog"] = &VerbManager::verb_laog;
-		m_verbActionMap["kaulay"] = &VerbManager::verb_kaulay;
+		m_verbActionMap["laog"] = &SentenceManager::verb_laog;
+		m_verbActionMap["kaulay"] = &SentenceManager::verb_kaulay;
 
 		std::cout << "Initialized " << m_verbActionMap.size() << " verb actions." << std::endl;
 }
 
-void VerbManager::executeSentence(const BicolGrammar::Sentence& sentence)
+void SentenceManager::executeSentence(const BicolGrammar::Sentence& sentence)
 {
 		std::cout << "Executing: " << sentence.conjugatedVerb << std::endl;
 		std::cout << "First arg: " << sentence.firstArgument.entityName
@@ -40,7 +40,7 @@ void VerbManager::executeSentence(const BicolGrammar::Sentence& sentence)
 		}
 }
 
-VerbManager::SentenceValidator VerbManager::validateSentence(const BicolGrammar::Sentence& sentence)
+SentenceManager::SentenceValidator SentenceManager::validateSentence(const BicolGrammar::Sentence& sentence)
 {
 		SentenceValidator result;
 		result.isValid = false;
@@ -74,7 +74,7 @@ VerbManager::SentenceValidator VerbManager::validateSentence(const BicolGrammar:
 		return result;
 }
 
-bool VerbManager::isPlayerInSentence(const BicolGrammar::Sentence& sentence)
+bool SentenceManager::isPlayerInSentence(const BicolGrammar::Sentence& sentence)
 {
 		// Check if first argument is "ako" (I/me) or "ko" (my/me)
 		if(sentence.firstArgument.isPronoun)
@@ -98,7 +98,7 @@ bool VerbManager::isPlayerInSentence(const BicolGrammar::Sentence& sentence)
 		return false;
 }
 
-void VerbManager::verb_laog(const BicolGrammar::Sentence& sentence)
+void SentenceManager::verb_laog(const BicolGrammar::Sentence& sentence)
 {
 		std::cout << "=== LAOG (ENTER) ACTION ===" << std::endl;
 
@@ -160,7 +160,7 @@ void VerbManager::verb_laog(const BicolGrammar::Sentence& sentence)
 		}
 }
 
-void VerbManager::verb_kaulay(const BicolGrammar::Sentence& sentence)
+void SentenceManager::verb_kaulay(const BicolGrammar::Sentence& sentence)
 {
 		std::cout << "=== KAULAY (TALK/CONVERSE) ACTION ===" << std::endl;
 

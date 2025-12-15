@@ -11,9 +11,13 @@ class BicolGrammar;
 
 class SceneMain : public Scene
 {
-protected:
+private:
+		int m_autoSaveTimer = 0;
+		const int AUTO_SAVE_INTERVAL = 3600;
+
 		enum class ActionName
 		{
+				SAVE_GAME,
 				MOVE_UP,
 				MOVE_DOWN,
 				MOVE_LEFT,
@@ -85,13 +89,14 @@ protected:
 				&SceneMain::handleConjugatingVerb,
 		};
 
+protected:
+		MapControlState m_controlState;
 		sf::View m_mainView;
+		sf::Font m_font;
 
 		std::shared_ptr<Entity> m_cursorEntity;
 		std::shared_ptr<Entity> m_tileOutlineShape;
 		std::vector<std::shared_ptr<Entity>> m_tileEntities;
-
-		MapControlState m_controlState;
 
 		std::vector<std::shared_ptr<Entity>> m_nativeEntities;
 		std::vector<std::shared_ptr<Entity>> m_imperialEntities;
@@ -107,11 +112,7 @@ protected:
 		std::shared_ptr<Entity> getTileAtCursorPosition(const sf::Vector2f& pos);
 		std::vector<std::shared_ptr<Entity>> getTileEntities(const sf::Vector2f& pos);
 
-		void makeMapView();
-		void makeMapGrid();
 		void makeCursor();
-		void makeBuildings();
-		void makePaths();
 		void makeStatistics();
 		void updateStatistics();
 
@@ -121,7 +122,7 @@ protected:
 		void renderPaths();
 		void renderTileEntities(std::vector<std::shared_ptr<Entity>> tileEntities);
 
-		sf::Font m_font;
+		void handleSaveGame();
 
 		sf::Text m_helpMsg;
 		sf::Text m_helpMsg2;
@@ -195,4 +196,6 @@ public:
 
 		std::shared_ptr<Entity> getPlayerEntity();
 		Building getBuildingType(const std::string& buildingName);
+
+		void checkAutoSave();
 };

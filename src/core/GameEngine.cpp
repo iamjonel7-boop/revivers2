@@ -130,10 +130,37 @@ std::shared_ptr<Scene> GameEngine::currentScene()
 		return nullptr;
 }
 
+std::shared_ptr<Scene> GameEngine::getCurrentScene()
+{
+		return currentScene();
+}
+
+std::shared_ptr<const Scene> GameEngine::getCurrentScene() const
+{
+		auto it = m_sceneMap.find(m_currentScene);
+		if (it != m_sceneMap.end()) {
+				return it->second;
+		}
+		return nullptr;
+}
+
+float GameEngine::getDeltaTime() const
+{
+		return m_deltaTime;
+}
 
 bool GameEngine::isRunning()
 {
 		return m_running;
+}
+
+size_t GameEngine::windowWidth() const
+{
+		return m_window.getSize().x;
+}
+size_t GameEngine::windowHeight() const
+{
+		return m_window.getSize().y;
 }
 
 WorldManager* GameEngine::getWorldManager()

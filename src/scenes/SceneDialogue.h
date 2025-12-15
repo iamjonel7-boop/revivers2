@@ -12,19 +12,19 @@ protected:
 		enum class ActionName
 		{
 				UP,
-						DOWN,
-						ENTER,
-						RETURN,
-						SUBMIT
-						};
+				DOWN,
+				ENTER,
+				RETURN,
+				SUBMIT
+		};
 
 		enum class DialogueState
 		{
 				SHOWING_PROMPT,
-						ENTERING_TRANSLATION,
-						SHOWING_RESULT,
-						COUNT
-						};
+				ENTERING_TRANSLATION,
+				SHOWING_RESULT,
+				COUNT
+		};
 
 		DialogueState m_state;
 

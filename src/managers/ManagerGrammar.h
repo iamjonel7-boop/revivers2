@@ -1,6 +1,21 @@
 #pragma once
 
-#include "BicolGrammar.h"
+#include "Grammar.h"
+#include <unordered_map>
 
+class GrammarManager
+{
+private:
+		std::unordered_map<std::string, std::unique_ptr<Grammar>> grammars;
 
-// we have this so that we do no need to include every h file specific to different languages
+public:
+		void registerGrammar(std::unique_ptr<Grammar> grammar)
+		{
+				grammars[grammar->getLanguageName()] = std::move(grammar);
+		}
+
+		Grammar* getGrammar(const std::string& lang)
+		{
+				return grammars[lang].get();
+		}
+};
