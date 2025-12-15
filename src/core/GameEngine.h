@@ -5,6 +5,7 @@
 #include <string>
 #include <map>
 #include "ManagerWorld.h"
+#include "ManagerGrammar.h"
 
 class Scene;
 class WorldManager;
@@ -29,49 +30,35 @@ class GameEngine
 
 		std::shared_ptr<Scene> currentScene();
 		std::unique_ptr<WorldManager> m_world;
+		std::unique_ptr<GrammarManager> m_grammar;
 
 public:
 		GameEngine();
+
 		WorldManager* getWorldManager();
 		const WorldManager* getWorldManager() const;
+
+		GrammarManager* getGrammarManager();
+		const GrammarManager* getGrammarManager() const;
 
 		void changeScene(const std::string& sceneName,
 						 std::shared_ptr<Scene> scene,
 						 bool endCurrentScene = false);
 
-		std::shared_ptr<Scene> getCurrentScene()
-				{
-						return currentScene();
-				}
+		std::shared_ptr<Scene> getCurrentScene();
 
-		std::shared_ptr<const Scene> getCurrentScene() const
-				{
-						auto it = m_sceneMap.find(m_currentScene);
-						if (it != m_sceneMap.end()) {
-								return it->second;
-						}
-						return nullptr;
-				}
+		std::shared_ptr<const Scene> getCurrentScene() const;
 
 		void quit();
 		void run();
 		void sRender();
 
-		float getDeltaTime() const
-				{
-						return m_deltaTime;
-				}
+		float getDeltaTime() const;
 
 		sf::RenderWindow& window();
 		bool isRunning();
 
-		size_t windowWidth() const
-				{
-						return m_window.getSize().x;
-				}
-		size_t windowHeight() const
-				{
-						return m_window.getSize().y;
-				}
+		size_t windowWidth() const;
+		size_t windowHeight() const;
 
 };

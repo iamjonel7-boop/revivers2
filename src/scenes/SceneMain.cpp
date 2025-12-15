@@ -18,6 +18,7 @@ SMain::SceneMain(GameEngine* gameEngine) :
 		m_controlState = MapControlState::NAVIGATING;
 		std::cout << "Navigating state.";
 
+		registerAction(sf::Keyboard::F5, static_cast<int>(ActionName::SAVE_GAME));
 		registerAction(sf::Keyboard::W, static_cast<int>(ActionName::MOVE_UP));
 		registerAction(sf::Keyboard::A, static_cast<int>(ActionName::MOVE_LEFT));
 		registerAction(sf::Keyboard::S, static_cast<int>(ActionName::MOVE_DOWN));
@@ -127,6 +128,8 @@ void SMain::update()
 		updateHintSystem();
 		updateProgressBar();
 
+		checkAutoSave();
+
 		std::string help1, help2;
 		const auto& func = m_updateTable[static_cast<size_t>(m_controlState)];
 		if(func != nullptr) (this->*func)(help1, help2);
@@ -142,6 +145,32 @@ void SMain::update()
 				// Need to include SceneGameOver.h at top of SceneMain.cpp:
 				// #include "SceneGameOver.h"
 				m_game->changeScene("gameover", std::make_shared<SceneGameOver>(m_game, victory));
+		}
+}
+
+void SceneMain::checkAutoSave()
+{
+		m_autoSaveTimer++;
+
+		if (m_autoSaveTimer >= AUTO_SAVE_INTERVAL)
+		{
+				auto player = m_game->getWorldManager()->getPlayer();
+				std::string playerName = "";
+
+				if (player && player->hasComponent<CProfile>())
+				{
+						playerName = player->getComponent<CProfile>().playerName;
+				}
+
+				if (SaveManager::saveGame(*m_game->getWorldManager(),
+										  m_entities,
+										  playerName))
+				{
+						std::cout << "[AUTO-SAVE] Game auto-saved at Year "
+								  << WorldManager::currentYear << std::endl;
+				}
+
+				m_autoSaveTimer = 0;
 		}
 }
 
@@ -276,13 +305,6 @@ void SceneMain::handleSelectingPronoun(const Action& action, ActionName act)
 						m_controlState = MapControlState::EXECUTE_SENTENCE;
 
 						std::cout << "space to confirm" << std::endl;
-
-						// Reset for next sentence
-						//m_currentSentence.clear();
-						//m_selectedEntity = nullptr;
-						//m_selectingFirstEntity = true;
-						//m_controlState = MapControlState::NAVIGATING;
-						//WorldManager::setPaused(false);
 				}
 				m_pronounPage = 0;
 				m_currentPronounIndex = 0;
@@ -383,11 +405,6 @@ void SceneMain::updateConjugatingVerb(std::string& help1, std::string& help2)
 				help1 = "UP/DOWN to select aspect\nENTER to confirm aspect and conjugate";
 				help2 = "Voice:\n " + m_availableVoices[m_currentVoiceIndex] + " | Q to change voice";
 		}
-}
-
-void SceneMain::handleSelectingEntity(const Action& action, ActionName act)
-{
-
 }
 
 void SceneMain::handleMarkingEntity(const Action& action, ActionName act)
@@ -632,9 +649,6 @@ void SceneMain::sRender()
 		m_game->window().draw(m_imperialEthnicity);
 		m_game->window().draw(m_imperialSpeakers);
 		m_game->window().draw(m_nativeSpeakers);
-		m_game->window().draw(m_progressBarBackground);
-		m_game->window().draw(m_progressBarNative);
-		m_game->window().draw(m_progressBarImperial);
 
 		m_game->window().draw(m_statusHint);
 
@@ -856,6 +870,30 @@ std::vector<std::shared_ptr<Entity>> SceneMain::getTileEntities(const sf::Vector
 		return tileEntities;
 }
 
+void SceneMain::handleSaveGame()
+{
+		auto player = m_game->getWorldManager()->getPlayer();
+		std::string playerName = "";
+
+		if (player && player->hasComponent<CProfile>())
+		{
+				playerName = player->getComponent<CProfile>().playerName;
+		}
+
+		if (SaveManager::saveGame(*m_game->getWorldManager(),
+								  m_entities,
+								  playerName))
+		{
+				// Show save confirmation to player
+				std::cout << "Game saved successfully!" << std::endl;
+				// You could add a temporary UI message here
+		}
+		else
+		{
+				std::cout << "Failed to save game!" << std::endl;
+		}
+}
+
 void SceneMain::handleCursorNavigation(const Action& action, ActionName act)
 {
 		auto& cinput = m_cursorEntity->getComponent<CInput>();
@@ -886,6 +924,11 @@ void SceneMain::handleCursorNavigation(const Action& action, ActionName act)
 						WorldManager::setPaused(true);
 						std::cout << "entering inventory - time paused" << std::endl;
 						m_game->changeScene("inventory", std::make_shared<SceneInventory>(m_game));
+				case ActionName::SAVE_GAME:
+						WorldManager::setPaused(true);
+						handleSaveGame();
+						WorldManager::setPaused(false);
+						break;
 				default:
 						break;
 				}

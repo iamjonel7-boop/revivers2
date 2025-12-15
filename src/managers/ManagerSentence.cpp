@@ -1,21 +1,22 @@
 #include "ManagerVerb.h"
 #include "SceneDialogue.h"
 
-VerbManager::VerbManager(GameEngine* game) :
+SentenceManager::SentenceManager(GameEngine* game) :
 		m_game(game)
 {
+		std::cout << "verb manager" << std::endl;
 		initializeVerbActions();
 }
 
-void VerbManager::initializeVerbActions()
+void SentenceManager::initializeVerbActions()
 {
-		m_verbActionMap["laog"] = &VerbManager::verb_laog;
-		m_verbActionMap["kaulay"] = &VerbManager::verb_kaulay;
+		m_verbActionMap["laog"] = &SentenceManager::verb_laog;
+		m_verbActionMap["kaulay"] = &SentenceManager::verb_kaulay;
 
 		std::cout << "Initialized " << m_verbActionMap.size() << " verb actions." << std::endl;
 }
 
-void VerbManager::executeSentence(const BicolGrammar::Sentence& sentence)
+void SentenceManager::executeSentence(const BicolGrammar::Sentence& sentence)
 {
 		std::cout << "Executing: " << sentence.conjugatedVerb << std::endl;
 		std::cout << "First arg: " << sentence.firstArgument.entityName
@@ -39,7 +40,7 @@ void VerbManager::executeSentence(const BicolGrammar::Sentence& sentence)
 		}
 }
 
-VerbManager::SentenceValidator VerbManager::validateSentence(const BicolGrammar::Sentence& sentence)
+SentenceManager::SentenceValidator SentenceManager::validateSentence(const BicolGrammar::Sentence& sentence)
 {
 		SentenceValidator result;
 		result.isValid = false;
@@ -73,26 +74,31 @@ VerbManager::SentenceValidator VerbManager::validateSentence(const BicolGrammar:
 		return result;
 }
 
-bool VerbManager::isPlayerInSentence(const BicolGrammar::Sentence& sentence)
+bool SentenceManager::isPlayerInSentence(const BicolGrammar::Sentence& sentence)
 {
-		// Check if first argument is "ako" (I/me)
-		if(sentence.firstArgument.isPronoun &&
-		   sentence.firstArgument.pronounForm == "ako")
+		// Check if first argument is "ako" (I/me) or "ko" (my/me)
+		if(sentence.firstArgument.isPronoun)
 		{
-				return true;
+				std::string pronoun = sentence.firstArgument.pronounForm;
+				if(pronoun == "ako" || pronoun == "ko" || pronoun == "sako")
+				{
+						std::cout << "Player identified by pronoun: " << pronoun << std::endl;
+						return true;
+				}
 		}
 
 		// Check if it's the player entity
 		auto player = m_game->getWorldManager()->getPlayer();
 		if(sentence.firstArgument.entity == player)
 		{
+				std::cout << "Player identified by entity match" << std::endl;
 				return true;
 		}
 
 		return false;
 }
 
-void VerbManager::verb_laog(const BicolGrammar::Sentence& sentence)
+void SentenceManager::verb_laog(const BicolGrammar::Sentence& sentence)
 {
 		std::cout << "=== LAOG (ENTER) ACTION ===" << std::endl;
 
@@ -154,90 +160,7 @@ void VerbManager::verb_laog(const BicolGrammar::Sentence& sentence)
 		}
 }
 
-//void VerbManager::verb_kaulay(const BicolGrammar::Sentence& sentence)
-/*{
-  std::cout << "=== KAULAY (TALK/CONVERSE) ACTION ===" << std::endl;
-
-  // Check if player is the actor
-  if(!isPlayerInSentence(sentence))
-  {
-  std::cout << "Error: Only player can initiate conversations" << std::endl;
-  return;
-  }
-
-  // Check if second argument is a person
-  if(!sentence.secondArgument.entity ||
-  !sentence.secondArgument.entity->hasComponent<CPopulation>())
-  {
-  std::cout << "Error: Can only talk to people" << std::endl;
-  return;
-  }
-
-  auto& targetPop = sentence.secondArgument.entity->getComponent<CPopulation>();
-
-  // Check if target speaks Imperial language (target for conversion)
-  if(targetPop.speakingLanguage != Language::IMPERIAL)
-  {
-  std::cout << "This person already speaks the native language!" << std::endl;
-  // TODO: Show a message in UI instead of just logging
-  return;
-  }
-
-  std::cout << "Initiating conversation with Imperial speaker..." << std::endl;
-
-  // Count nearby civilians for success chance calculation
-  // For now using placeholder values - you could enhance this by checking
-  // the tile's CPath component for nearby entities
-  int nearbyNativeSpeakers = 0;
-  int nearbyImperialSpeakers = 0;
-
-  // Get a random word to translate from the lexicon
-  auto& lexicon = m_game->getLexiconManager();
-  std::vector<std::string> allWords = lexicon.getVerbs();
-
-  // Add adjectives to the pool of words
-  auto adjectives = lexicon.getAdjectives();
-  allWords.insert(allWords.end(), adjectives.begin(), adjectives.end());
-
-  if(allWords.empty())
-  {
-  std::cout << "Error: No words in lexicon!" << std::endl;
-  return;
-  }
-
-  // Pick a random word
-  int randomIndex = rand() % allWords.size();
-  std::string nativeWord = allWords[randomIndex];
-
-  // Get the imperial translation
-  std::string imperialWord = lexicon.getImperialTranslation(nativeWord);
-
-  if(imperialWord.empty())
-  {
-  std::cout << "Error: No translation found for " << nativeWord << std::endl;
-  return;
-  }
-
-  std::cout << "Challenge: Translate \"" << imperialWord
-  << "\" to native language" << std::endl;
-  std::cout << "Correct answer: " << nativeWord << std::endl;
-
-  // Create and switch to dialogue scene
-  m_game->changeScene("dialogue",
-  std::make_shared<SceneDialogue>(
-  m_game,
-  sentence.secondArgument.entity,  // target civilian
-  imperialWord,                     // word to translate FROM (Imperial)
-  nativeWord,                       // correct translation TO (Native)
-  nearbyNativeSpeakers,            // bonus from nearby natives
-  nearbyImperialSpeakers           // penalty from nearby imperials
-  )
-  );
-
-  std::cout << "Dialogue scene started!" << std::endl;
-  }*/
-
-void VerbManager::verb_kaulay(const BicolGrammar::Sentence& sentence)
+void SentenceManager::verb_kaulay(const BicolGrammar::Sentence& sentence)
 {
 		std::cout << "=== KAULAY (TALK/CONVERSE) ACTION ===" << std::endl;
 
@@ -271,37 +194,17 @@ void VerbManager::verb_kaulay(const BicolGrammar::Sentence& sentence)
 		int nearbyNativeSpeakers = 0;
 		int nearbyImperialSpeakers = 0;
 
-		// Hardcoded word pairs for now (Native -> Imperial)
-		// TODO: Get these from LexiconManager once we have access to it
-		std::vector<std::pair<std::string, std::string>> wordPairs = {
-				{"duman", "to go"},
-				{"laog", "to enter"},
-				{"kaulay", "to talk"},
-				{"magayon", "beautiful"},
-				{"matibay", "strong"},
-				{"makusog", "powerful"},
-				{"mahigos", "difficult"},
-				{"dakula", "big"},
-				{"sadit", "small"},
-				{"makanos", "hot"}
-		};
-
-		if(wordPairs.empty())
-		{
-				std::cout << "Error: No words available!" << std::endl;
-				return;
-		}
-
-		// Pick a random word
-		int randomIndex = rand() % wordPairs.size();
-		std::string nativeWord = wordPairs[randomIndex].first;
-		std::string imperialWord = wordPairs[randomIndex].second;
+		// Get the translation pair from lexicon
+		auto& lexicon = m_game->getLexiconManager();
+		std::string imperialWord = lexicon.getRandomImperialWord();
+		std::string nativeWord = lexicon.getTranslation(imperialWord);
 
 		std::cout << "Challenge: Translate \"" << imperialWord
 				  << "\" to native language" << std::endl;
 		std::cout << "Correct answer: " << nativeWord << std::endl;
 
 		// Create and switch to dialogue scene
+		std::cout << "Creating dialogue scene..." << std::endl;
 		m_game->changeScene("dialogue",
 							std::make_shared<SceneDialogue>(
 									m_game,
