@@ -1,0 +1,51 @@
+#+TITLE: Game Engine
+#+AUTHOR: Jonel C. Ganalon
+#+DATE: <2026-04-27 Mon>
+
+I am going to rewrite the source code of my game.
+
+* Game Engine
+** Header file
+#+begin_src c++
+  #pragma once
+
+  #include <SFML/Graphics.hpp>
+  #include <memory>
+  #include <string>
+  #include <map>
+
+  class Scene;
+
+  enum class SceneID {
+  	MainMenu,
+  	Map,
+  	Inventory
+  };
+  
+  typedef std::map<SceneID, std::shared_ptr<Scene>> SceneMap;
+
+#+end_src
+
+#+begin_src c++
+
+  class GameEngine{
+  	sf::RenderWindow window;
+
+  	sf::Clock clock;
+  	float deltaTime;
+
+  	SceneID currentScene;
+  	SceneMap sceneMap;
+
+  	bool running = true;
+
+  	std::shared_ptr<Scene> currentScene();
+
+  	void init();
+  	void update();
+  	void userInput();
+
+  	public:
+  	GameEngine();
+  	
+#+end_src

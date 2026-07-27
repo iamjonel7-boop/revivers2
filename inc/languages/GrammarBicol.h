@@ -2,7 +2,7 @@
 
 #include "Grammar.h"
 #include <iostream>
-#include <map>
+#include <unoredered_map>
 #include <Entity.h>
 
 class BicolGrammar : public Grammar
@@ -65,8 +65,8 @@ public:
 						}
 		};
 
-		std::map<Case, std::map<std::string, NominalMarker>> m_nomMarkers;
-		std::map<Case, std::map<std::string, PronominalMarker>> m_proNomMarkers;
+		std::unordered_map<Case, std::unordered_map<std::string, NominalMarker>> m_nomMarkers;
+		std::unordered_map<Case, std::unordered_map<std::string, PronominalMarker>> m_proNomMarkers;
 
 		std::vector<std::string> getVoicesAsStrings() const;
 		std::string conjugateVerb(const std::string& verb, Voice voice) const;

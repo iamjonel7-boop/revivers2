@@ -1,5 +1,4 @@
 #include "Actions.h"
-#include <sstream>
 
 Action::Action()
   : m_type(ActionType::NONE) //START or END

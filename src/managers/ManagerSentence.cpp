@@ -1,19 +1,31 @@
-#include "ManagerVerb.h"
+#include "ManagerSentence.h"
+#include "Components.h"
+#include <iostream>
 #include "SceneDialogue.h"
+
+enum ActionKey
+{
+		UP = 0,
+		DOWN,
+		LEFT,
+		RIGHT,
+		CONFIRM,
+		CANCEL
+};
 
 SentenceManager::SentenceManager(GameEngine* game) :
 		m_game(game)
 {
 		std::cout << "verb manager" << std::endl;
-		initializeVerbActions();
+		//initializeVerbActions();
 }
 
 void SentenceManager::initializeVerbActions()
 {
-		m_verbActionMap["laog"] = &SentenceManager::verb_laog;
-		m_verbActionMap["kaulay"] = &SentenceManager::verb_kaulay;
+		//m_verbActionMap["laog"] = &SentenceManager::verb_laog;
+		//m_verbActionMap["kaulay"] = &SentenceManager::verb_kaulay;
 
-		std::cout << "Initialized " << m_verbActionMap.size() << " verb actions." << std::endl;
+		//std::cout << "Initialized " << m_verbActionMap.size() << " verb actions." << std::endl;
 }
 
 void SentenceManager::executeSentence(const BicolGrammar::Sentence& sentence)

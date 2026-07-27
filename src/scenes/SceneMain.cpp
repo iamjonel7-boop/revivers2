@@ -98,18 +98,18 @@ void SMain::init()
 
 void SceneMain::createPronounOptions()
 {
-		// All available pronoun forms - player must choose correctly!
+		//all available pronoun forms
 		m_pronounOptions = {
-				"ako",   // Direct case (I - subject)
-				"ko",    // Indirect case (my, me - possessive/agent)
-				"sako",  // Oblique case (to me, for me)
-				"ika",   // Direct case (you - subject)
-				"mo",    // Indirect case (your, you - possessive/agent)
-				"saimo", // Oblique case (to you, for you)
-				"siya",  // Direct case (he/she - subject)
-				"niya",  // Indirect case (his/her - possessive/agent)
-				"saiya"  // Oblique case (to him/her, for him/her)
-		};
+				"ako",   // direct case (I - subject)
+				"ko",    // indirect case (my, me - possessive/agent)
+				"sako",  // oblique case (to me, for me)
+				"ika",   // direct case (you - subject)
+				"mo",    // indirect case (your, you - possessive/agent)
+				"saimo", // oblique case (to you, for you)
+				"siya",  // direct case (he/she - subject)
+				"niya",  // indirect case (his/her - possessive/agent)
+				"saiya"  // oblique case (to him/her, for him/her)
+		}; // this will be moved to language grammar class
 
 		std::cout << "Created pronoun options" << std::endl;
 		//todo this will be retried from the grammar

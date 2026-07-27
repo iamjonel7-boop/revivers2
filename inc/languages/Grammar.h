@@ -2,7 +2,7 @@
 
 #include <string>
 #include <vector>
-#include <map>
+#include <unordered_map>
 
 enum class Aspect
 {
@@ -30,9 +30,9 @@ class Grammar
 public:
 		virtual ~Grammar(){}
 
-		std::map<std::string, Aspect> m_aspects;
-		std::map<std::string, Voice> m_voices;
-		std::map<std::string, Case> m_cases;
+		std::unordered_map<std::string, Aspect> m_aspects;
+		std::unordered_map<std::string, Voice> m_voices;
+		std::unordered_map<std::string, Case> m_cases;
 
 		//return the address of name but it should be read only
 		virtual std::string getLanguageName() const = 0;
